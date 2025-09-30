@@ -2011,6 +2011,17 @@ movefd(int fd)
     return fd;
 }
 
+static void
+invoke_fpurge(FILE *fp)
+{
+#if HAVE_DECL_FPURGE
+	fpurge(fp);
+#elif HAVE_DECL___FPURGE
+	/* glibc and musl do not declare fpurge, use __fpurge instead */
+	__fpurge(fp);
+#endif
+}
+
 /*
  * Move fd x to y.  If x == -1, fd y is closed.
  * Returns y for success, -1 for failure.
@@ -2022,7 +2033,6 @@ redup(int x, int y)
 {
     int ret = y;
 
-#ifdef HAVE_FPURGE
     /* Make sure buffers are cleared when changing descriptor for a
      * FILE object.  No fflush() here because the only way anything
      * can legitimately be left in the buffer is when an error has
@@ -2030,18 +2040,17 @@ redup(int x, int y)
      * and at worst squirt out something unexpected.
      */
     if (stdout && y == fileno(stdout))
-	fpurge(stdout);
+	invoke_fpurge(stdout);
     if (stderr && y == fileno(stderr))
-	fpurge(stderr);
+	invoke_fpurge(stderr);
     if (shout && y == fileno(shout))
-	fpurge(shout);
+	invoke_fpurge(shout);
     if (xtrerr && y == fileno(xtrerr))
-	fpurge(xtrerr);
+	invoke_fpurge(xtrerr);
 #ifndef _IONBF
     /* See init.c setupshin() -- stdin otherwise unbuffered */
     if (stdin && y == fileno(stdin))
-	fpurge(stdin);
-#endif
+	invoke_fpurge(stdin);
 #endif
 
     if(x < 0)

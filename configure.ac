@@ -1250,7 +1250,7 @@ AC_CHECK_FUNCS(strftime strptime mktime timelocal \
 	       select poll \
 	       readlink faccessx fchdir ftruncate \
 	       fstat lstat lchown fchown fchmod \
-	       fpurge fseeko ftello \
+	       fseeko ftello \
 	       mkfifo _mktemp mkstemp \
 	       waitpid wait3 \
 	       sigqueue \
@@ -1291,6 +1291,10 @@ AC_CHECK_FUNCS(strftime strptime mktime timelocal \
 	       getrandom arc4random_buf \
 	       setutxent getutxent endutxent getutent)
 AC_FUNC_STRCOLL
+
+AC_CHECK_DECLS([fpurge])
+AC_CHECK_HEADERS([stdio_ext.h])
+AC_CHECK_DECLS([__fpurge], , , [#include <stdio_ext.h>])
 
 # isinf() and isnan() can exist as either functions or macros.
 AH_TEMPLATE([HAVE_ISINF],
